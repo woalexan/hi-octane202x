@@ -41,25 +41,25 @@ if( CMAKE_CXX_COMPILER_FRONTEND_VARIANT MATCHES "GNU|AppleClang" )
 	endif()
 
 	add_compile_options(-ftree-vectorize)
-	add_compile_options(-fno-rtti)
+        #add_compile_options(-fno-rtti)
 	#add_compile_options(-fno-exceptions)
 	if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 		add_compile_options(-Wno-gnu-alignof-expression)
-	else()
-		add_compile_options(-fexpensive-optimizations)
+        #else()  #28.11.2026: Maybe reenable later, adds a lot to the compile time which is an issue during development
+                #add_compile_options(-fexpensive-optimizations)
 	endif()
 	if( CMAKE_CXX_COMPILER_ID MATCHES "AppleClang" )
 		add_compile_options(-fopenmp)
 	else()
 		add_compile_options(-fopenmp-simd)
 	endif()
-	add_compile_options(-fdata-sections)
-	add_compile_options(-ffunction-sections)
+        #add_compile_options(-fdata-sections)
+        #add_compile_options(-ffunction-sections)
 	add_link_options(-Wl,--gc-sections)
 	#add_link_options(-Wl,--print-gc-sections)
 	add_compile_options(-O${CMAKE_OPTIMIZATION_LEVEL})
 	add_compile_options(-D_FILE_OFFSET_BITS=64)
-elseif( CMAKE_CXX_COMPILER_FRONTEND_VARIANT "MSVC" )
+elseif( CMAKE_CXX_COMPILER_FRONTEND_VARIANT MATCHES "MSVC" )
 	if( NOT CMAKE_OPTIMIZATION_LEVEL )
 		set( CMAKE_OPTIMIZATION_LEVEL 2 CACHE STRING "Choose the optimization level." FORCE )
 	endif()
@@ -68,7 +68,7 @@ elseif( CMAKE_CXX_COMPILER_FRONTEND_VARIANT "MSVC" )
 	string(REPLACE "/RTC1" "" CMAKE_C_FLAGS "${CMAKE_C_FLAGS}")
 	add_compile_options(/openmp:experimental)
 	add_compile_options(/Zc:__cplusplus)
-	add_compile_options(/std:c++latest)
+        #add_compile_options(/std:c++latest)
 	add_compile_options(/Z7)
 	add_compile_options(/Gy)					# Function-level linking (puts each function in its own section)
 	add_compile_options(/Gw)					# Optimize global data (puts each variable in its own section)
@@ -94,26 +94,28 @@ endif()
 add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
 add_compile_definitions(_CRT_NONSTDC_NO_DEPRECATE)
 
-# Configuration options
-set(SFML_STATIC_LIBRARIES FALSE CACHE BOOL "Use static SFML libraries")
-
-# General compiler options
-if (SFML_STATIC_LIBRARIES)
-        add_compile_definitions(SFML_STATIC)
-endif()
-
-find_package(SFML 3 REQUIRED COMPONENTS Audio Network)
-
-# If found, include and link; otherwise output error message
-if(SFML_FOUND)
-        include_directories(${SFML_INCLUDE_DIR})
-else()
-        set(SFML_ROOT "" CACHE PATH "SFML top-level directory")
-        message("\n-> SFML directory not found. Set SFML_ROOT to SFML's top-level path (containing \"include\" and \"lib\" directories).")
-        message("-> Make sure the SFML libraries with the same configuration (Release/Debug, Static/Dynamic) exist.\n")
-endif()
-
 find_package(Irrlicht REQUIRED)
+
+include(FetchContent)
+FetchContent_Declare(SFML
+    GIT_REPOSITORY https://github.com/SFML/SFML.git
+    GIT_TAG 3.1.0
+    GIT_SHALLOW ON
+    EXCLUDE_FROM_ALL
+    SYSTEM)
+
+set(SFML_BUILD_AUDIO ON CACHE BOOL "" FORCE)
+set(SFML_BUILD_NETWORK OFF CACHE BOOL "" FORCE)
+set(SFML_BUILD_WINDOW OFF CACHE BOOL "" FORCE)
+set(SFML_BUILD_GRAPHICS OFF CACHE BOOL "" FORCE)
+
+FetchContent_MakeAvailable(SFML)
+
+FetchContent_Declare(freetype
+  GIT_REPOSITORY https://gitlab.freedesktop.org/freetype/freetype.git
+  GIT_TAG        VER-2-14-3
+)
+FetchContent_MakeAvailable(freetype)
 
 # If found, include and link; otherwise output error message
 if(Irrlicht_FOUND)
@@ -133,13 +135,6 @@ else()
         set(ADLMIDDIR "" CACHE PATH "Adlmidi top-level directory")
         message("\n-> Adlmidi directory not found. Set ADLMIDDIR to Adlmidi top-level path (containing \"include\" and \"lib\" directories).")
         message("-> Make sure the Adlmidi libraries with the same configuration (Release/Debug, Static/Dynamic) exist.\n")
-endif()
-
-find_package(Freetype)
-
-if(Freetype_FOUND)
-        MESSAGE(STATUS "FREETYPE_INCLUDE_DIRS = ${FREETYPE_INCLUDE_DIRS}")
-        INCLUDE_DIRECTORIES(${FREETYPE_INCLUDE_DIRS})
 endif()
 
 find_package(Threads REQUIRED)
@@ -521,24 +516,16 @@ if(UNIX)
 endif()
 
 TARGET_LINK_LIBRARIES(hi-octane202x ${IRRLICHT_LIBRARY})
-TARGET_LINK_LIBRARIES(hi-octane202x SFML::Audio SFML::Network)
+TARGET_LINK_LIBRARIES(hi-octane202x SFML::Audio)
 TARGET_LINK_LIBRARIES(hi-octane202x ${ADLMIDI_LIBRARY})
 
 TARGET_LINK_LIBRARIES(hi-editor ${IRRLICHT_LIBRARY})
-TARGET_LINK_LIBRARIES(hi-editor SFML::Audio SFML::Network)
+TARGET_LINK_LIBRARIES(hi-editor SFML::Audio)
 
-if(Freetype_FOUND)
-    MESSAGE(STATUS "FREETYPE_LIBRARIES = ${FREETYPE_LIBRARIES}")
-    TARGET_LINK_LIBRARIES(hi-editor ${FREETYPE_LIBRARIES})
-    TARGET_LINK_LIBRARIES(hi-octane202x ${FREETYPE_LIBRARIES})
-endif()
-
-# Build static or shared libraries? Set chapter-specific DLL import macro
-if(SFML_STATIC_LIBRARIES)
-        set_target_properties(${PROJECT_NAME} PROPERTIES COMPILE_DEFINITIONS "SFML_STATIC")
-endif()
+TARGET_LINK_LIBRARIES(hi-editor freetype)
+TARGET_LINK_LIBRARIES(hi-octane202x freetype)
 
 target_link_libraries(hi-editor ${CMAKE_THREAD_LIBS_INIT})
 
-install(DIRECTORY media DESTINATION ${CMAKE_BINARY_DIR}/build)
-install(DIRECTORY shaders DESTINATION ${CMAKE_BINARY_DIR}/build)
+file(COPY ${CMAKE_SOURCE_DIR}/media/ DESTINATION ${CMAKE_BINARY_DIR}/build/media/)
+file(COPY ${CMAKE_SOURCE_DIR}/shaders/ DESTINATION ${CMAKE_BINARY_DIR}/build/shaders/)

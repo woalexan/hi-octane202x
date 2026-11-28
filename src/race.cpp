@@ -2628,13 +2628,6 @@ void Race::HandleDebugInput() {
        mEffectManager->AddEffect(EffectType::Smoke, currVehiclePos, 0.0f, 0.0f, 0.0f, 12);
    }
 
-   if (mGame->mEventReceiver->IsKeyDownSingleEvent(irr::KEY_KEY_T)) {
-       mVanillaCraftVec.at(0)->ControlViewType++;
-       if (mVanillaCraftVec.at(0)->ControlViewType > 3) {
-           mVanillaCraftVec.at(0)->ControlViewType = 0;
-       }
-   }
-
    if(mGame->mEventReceiver->IsKeyDownSingleEvent(irr::KEY_KEY_C)) {
        //mVanillaCraftVec.at(0)->TestBigExplosion();
    }
@@ -2780,6 +2773,13 @@ void Race::HandleInput(irr::f32 deltaTime) {
          //all currently working animators are finished
          //this->exitRace = true;
          InitiateExitRace();
+     }
+
+     if (mGame->mEventReceiver->IsKeyDownSingleEvent(irr::KEY_KEY_T)) {
+         mVanillaCraftVec.at(0)->ControlViewType++;
+         if (mVanillaCraftVec.at(0)->ControlViewType > 3) {
+             mVanillaCraftVec.at(0)->ControlViewType = 0;
+         }
      }
 
      if (mGame->mEventReceiver->IsKeyDownSingleEvent(irr::KEY_KEY_F)) {
