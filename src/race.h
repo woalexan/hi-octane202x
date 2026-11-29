@@ -183,6 +183,7 @@ public:
     DbgInterface* mVDbgInterface = nullptr;
 
     bool ready;
+    bool mExternalView = false;
 
     void HandleInput(irr::f32 deltaTime);
     void HandleDebugInput();

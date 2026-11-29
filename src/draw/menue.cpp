@@ -4149,7 +4149,7 @@ void Menue::CleanupRaceStatsPage() {
         //in function CleanupRaceStatsPage we need to free also the
         //pntr to the text variable; if visible is false, then we must not
         //free the text string pointer!
-        if ((*it)->visible) {
+        if (labelPntr->visible) {
            //visible was set to true, free text pointer!
            //text was malloced, we NEED to use free!
            free(labelPntr->text);

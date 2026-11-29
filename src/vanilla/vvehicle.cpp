@@ -239,7 +239,7 @@ void VVehicle::UpdateEngineSound() {
     //if this players camera is currently selected to be followed
     //set engine sound to be non spatial, otherwise we get a weird directional
     //sound effect when the player rotates around his axis
-    if ((this->mRace->currPlayerFollow == this) && (!mRace->mDemoMode)) {
+    if ((this->mRace->currPlayerFollow == this) && (!mRace->mExternalView)) {
         this->mRace->mSoundEngine->UpdateVehicleState(this, pitch);
     } else {
         //is not the main player (player that we follow right now)

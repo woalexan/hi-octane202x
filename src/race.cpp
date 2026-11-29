@@ -2045,10 +2045,12 @@ void Race::UpdateCamera() {
             //use the currently selected player camera (internal cockpit, 3 different views from
             //behind the craft)
             mVCamera->camera_process(followVehicle, followVehicle->ControlViewType + 7);
+            mExternalView = false;
         } else {
             //use the external camera, this is for example used when the player
             //waits for the recovery vehicle....
             mVCamera->camera_process(followVehicle, 6);
+            mExternalView = true;
         }
     }
 }
