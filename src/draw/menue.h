@@ -628,6 +628,7 @@ private:
     char* mNewChampionshipNameInputText = nullptr;
 
     irr::core::position2di mLogoExtensionStrPos;
+    irr::core::position2di mVersionStrPos;
 
     void ScalePositionMenueTextLabel(MenueTextLabel& whichLabel);
 

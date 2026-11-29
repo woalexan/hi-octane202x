@@ -1,0 +1,3 @@
+// the version number for this project
+#define hioctane202x_VERSION_MAJOR @hi-octane202x_VERSION_MAJOR@
+#define hioctane202x_VERSION_MINOR @hi-octane202x_VERSION_MINOR@

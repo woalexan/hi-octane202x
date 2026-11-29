@@ -201,6 +201,8 @@ public:
   //the following variable is only used in the leveleditor
   bool mBlockPreviewEnabled = true;
 
+  std::string GetVersionString();
+
   void CopyTexture(irr::video::ITexture* source, irr::video::ITexture* target);
   void FillTexture(irr::video::ITexture* target, unsigned char fillvalue);
 
@@ -308,6 +310,10 @@ private:
 
   std::random_device mRandomDevice;
   std::mt19937* mRandomGenerator = nullptr;
+
+  std::string mVersionString;
+
+  void CreateVersionString();
 
   //Returns true if original game found,
   //False otherwise, resulting original
