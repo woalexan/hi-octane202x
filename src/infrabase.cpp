@@ -25,6 +25,8 @@
 #include "draw/attribution.h"
 #include "font/font_manager.h"
 #include "game.h"
+#include <string>
+#include "projectVersion.h"
 
 bool InfrastructureBase::RestartRequiredToTakeOverOptionsChange() {
     //If the current used resolution differs with the configured one we need to restart
@@ -534,6 +536,11 @@ bool InfrastructureBase::InitStage1() {
             logging::Info(parameters.str());
         }
     }
+
+    //output the version information
+    std::ostringstream versionInfo;
+    versionInfo << "Project version: " << GetVersionString();
+    logging::Info(versionInfo.str());
 
     std::ostringstream nativeResolution;
     nativeResolution << "Native screen resolution is " << mNativeResolution.Width << " x " << mNativeResolution.Height;
@@ -2736,10 +2743,23 @@ void InfrastructureBase::FillTexture(irr::video::ITexture* target, unsigned char
     target->unlock();
 }
 
-InfrastructureBase::InfrastructureBase(int pArgc, char **pArgv, irr::u8 runningAsVal) {
+void InfrastructureBase::CreateVersionString() {
+    std::ostringstream stream;
+
+    stream << "V" << hioctane202x_VERSION_MAJOR << "." << hioctane202x_VERSION_MINOR;
+    mVersionString = stream.str();
+}
+
+std::string InfrastructureBase::GetVersionString() {
+    return (mVersionString);
+}
+
+InfrastructureBase::InfrastructureBase(int pArgc, char **pArgv, irr::u8 runningAsVal) {    
     ParseCommandLineInformation(pArgc, pArgv);
 
     mRunningAs = runningAsVal;
+
+    CreateVersionString();
 
     //if we are running as a game, create my game
     //configuration

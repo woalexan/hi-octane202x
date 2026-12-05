@@ -1,6 +1,10 @@
 cmake_minimum_required(VERSION 3.10)
 
+project(hi-octane202x)
 project(hi-octane202x LANGUAGES CXX)
+project(hi-octane202x VERSION 0.60)
+
+configure_file(src/projectVersion.h.in projectVersion.h)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -371,7 +375,9 @@ add_executable(hi-octane202x
     src/game.cpp
     src/race.h
     src/race.cpp
-    src/main.cpp)
+    src/main.cpp
+
+    ${PROJECT_BINARY_DIR}/projectVersion.h)
 
 add_executable(hi-editor
     src/definitions.h
@@ -503,7 +509,9 @@ add_executable(hi-editor
     src/editor.cpp
     src/editorsession.h
     src/editorsession.cpp
-    src/maineditor.cpp)
+    src/maineditor.cpp
+
+    ${PROJECT_BINARY_DIR}/projectVersion.h)
 
 if(WIN32)
     target_sources(hi-editor PRIVATE
@@ -514,6 +522,14 @@ if(UNIX)
     target_sources(hi-editor PRIVATE
         src/utils/tiny-process-library/process_unix.cpp)
 endif()
+
+target_include_directories(hi-octane202x PUBLIC
+                           "${PROJECT_BINARY_DIR}"
+                           )
+
+target_include_directories(hi-editor PUBLIC
+                            "${PROJECT_BINARY_DIR}"
+                          )
 
 TARGET_LINK_LIBRARIES(hi-octane202x ${IRRLICHT_LIBRARY})
 TARGET_LINK_LIBRARIES(hi-octane202x SFML::Audio)

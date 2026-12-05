@@ -308,7 +308,7 @@ void VMLauncher::Update(irr::f32 frameDeltaTime) {
     VThing* v15 = nullptr;
     int rNum;
     irr::f32 v18;
-    int16_t triggerTime;
+    int16_t triggerTime = 0;
     irr::core::vector3df irrPos;
 
     //add delta time up to see when we need to update

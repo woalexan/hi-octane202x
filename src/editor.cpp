@@ -1197,7 +1197,13 @@ void Editor::OnTabChanged(irr::s32 elementId) {
 }
 
 void Editor::ShowAboutWindow() {
-    mGuienv->addMessageBox(L"About Hi-Editor", L"Hi-Octane Level editor, Contributors: Wolf Alexander (woalexan), mbillingr",
+    irr::core::stringw text("");
+    std::string vstring = GetVersionString();
+    text.append(L"Hi-Octane Level editor ");
+    text.append(vstring.c_str());
+    text.append(L", Contributors: Wolf Alexander (woalexan), mbillingr");
+
+    mGuienv->addMessageBox(L"About Hi-Editor", text.c_str(),
                        true, EMBF_OK, 0, -1, nullptr);
 }
 

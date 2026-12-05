@@ -402,7 +402,8 @@ bool Menue::InitMenueResources() {
         posDefinitionVector.push_back(irr::core::vector2di(91, 92));
         posDefinitionVector.push_back(irr::core::vector2di(218, 92));
 
-        mLogoExtensionStrPos.set(368,92);
+        mLogoExtensionStrPos.set(333,92);
+        mVersionStrPos.set(430, 114);
     } else {
         posDefinitionVector.push_back(irr::core::vector2di(90 * 2, 34 * 2));
         posDefinitionVector.push_back(irr::core::vector2di(220 * 2, 34 * 2));
@@ -411,7 +412,8 @@ bool Menue::InitMenueResources() {
         posDefinitionVector.push_back(irr::core::vector2di(91 * 2, 92 * 2));
         posDefinitionVector.push_back(irr::core::vector2di(218 * 2, 92 * 2));
 
-        mLogoExtensionStrPos.set(368 * 2 + 40, 92 * 2);
+        mLogoExtensionStrPos.set(358 * 2 + 40, 92 * 2);
+        mVersionStrPos.set(405 * 2 + 40, 97 * 2);
     }
 
     for (long idx = 0; idx < 6; idx++) {
@@ -1650,6 +1652,11 @@ void Menue::DrawBackground(bool addLogo) {
        //add my additional logo text
        mGame->mGameTexts->DrawGameText((char*)"202X", mGame->mGameTexts->HudBigGreenText,
                                         mLogoExtensionStrPos, mCurrentMainRenderColor);
+
+       //add game version number
+       std::string versionStr = mGame->GetVersionString();
+       mGame->mGameTexts->DrawGameText(versionStr.data(), mGame->mGameTexts->GameMenueWhiteTextSmallSVGA,
+                                        mVersionStrPos, mCurrentMainRenderColor);
    }
 }
 
@@ -4149,7 +4156,7 @@ void Menue::CleanupRaceStatsPage() {
         //in function CleanupRaceStatsPage we need to free also the
         //pntr to the text variable; if visible is false, then we must not
         //free the text string pointer!
-        if ((*it)->visible) {
+        if (labelPntr->visible) {
            //visible was set to true, free text pointer!
            //text was malloced, we NEED to use free!
            free(labelPntr->text);
