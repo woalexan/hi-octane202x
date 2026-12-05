@@ -537,6 +537,11 @@ bool InfrastructureBase::InitStage1() {
         }
     }
 
+    //output the version information
+    std::ostringstream versionInfo;
+    versionInfo << "Project version: " << GetVersionString();
+    logging::Info(versionInfo.str());
+
     std::ostringstream nativeResolution;
     nativeResolution << "Native screen resolution is " << mNativeResolution.Width << " x " << mNativeResolution.Height;
 

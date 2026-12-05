@@ -719,6 +719,9 @@ bool Attribution::AddOriginalGameCredits() {
   mAttrData.push_back("<lineseperator>");
   mAttrData.push_back("And last but not least thank you very much for your interest in this project.");
   mAttrData.push_back("It really means a lot to me.");
+  mAttrData.push_back("");
+  mAttrData.push_back("Wolf Alexander (woalexan)");
+  mAttrData.push_back("");
   mAttrData.push_back("<lineseperator>");
   mAttrData.push_back("");
 

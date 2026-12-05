@@ -14,12 +14,14 @@ Malvineous
 movAX13h
 srtuss
 
-Especially the DOS Game Modding Wiki at "moddingwiki.shikadi.net" has proven to be a valueable source of information for this project.
+Especially the DOS Game Modding Wiki at "moddingwiki.shikadi.net" has proven to be a valueable source
+of information for this project.
 
 <lineseperator>
 
-Extraction of the original games data would not have been possible without the available information about RNC compression,
-TAB/DAT file format and various tools (for example FLI files fixer) available at the Syndicate series unofficial fan site at "syndicate.lubiki.pl"
+Extraction of the original games data would not have been possible without the available information
+about RNC compression, TAB/DAT file format and various tools (for example FLI files fixer) available
+at the Syndicate series unofficial fan site at "syndicate.lubiki.pl"
 This resources were only available to me thanks to:
 
 Tomasz Lis
@@ -28,19 +30,30 @@ Andrew Sampson
 
 <lineseperator>
 
-Reading the original games FLI intro was only possible because of the "Aseprite FLIC Library" at "github.com/aseprite/flic".
-I want to thank Igara Studio S.A. and David Capello for this important resource.
+Reading the original games FLI intro was only possible because of the "Aseprite FLIC Library" at
+"github.com/aseprite/flic". I want to thank Igara Studio S.A. and David Capello for this important resource.
 
-For upscaling the resolution of the original games intro frames and certain other images I use the xBRZ project. I want to thank
-the following individual for this really helpful project:
+For upscaling the resolution of the original games intro frames and certain other images I use the xBRZ project.
+I want to thank the following individual for this really helpful project:
 
 Zenju
 
 <lineseperator>
 
-This project would never have been started without finding the great "HiOctaneTools" at "github.com/movAX13h/HiOctaneTools"
-one day. This C# open source project really gave me a headstart regarding reading the original games level data files, and especially
-also explained howto extract the original games 3D model DAT files. I really need to thank movAX13h for his great work!
+This project would never have been started without finding the great "HiOctaneTools" at
+"github.com/movAX13h/HiOctaneTools" one day. This C# open source project really gave me a headstart
+regarding reading the original games level data files, and especially also explained howto extract the
+original games 3D model DAT files. I only had to figure out how to extract the texture coordinates myself
+afterwards. I really need to thank movAX13h for his great work!
+
+<lineseperator>
+
+During most of the initial implementation phase I did not have the capability to reverse engineer the
+original game implementation itself. Which meant my own implementation of the vehicle physics,
+the weapons logic, and overall the game itself did not feel right.
+I need to thank Aybe for reaching out to me, and for giving me the possibility to look much deeper into
+the original game inner workings as I was before.
+Without his contribution and help the final state of this project would never have been possible.
 
 <lineseperator>
 
@@ -99,4 +112,42 @@ Vitaly Novichkov
 - foo_midi is a foobar2000 component that adds playback of MIDI files to foobar2000.
 Peter Stuer
 Christopher Snowhill
+
+<lineseperator>
+
+This project uses the CLensFlareSceneNode source code and artwork by Paulo Oliveira.
+Which also contains updates from gammaray, Xeniczone, and torleif.
+
+For the improved sky rendering I use the CloudSceneNode from tbw.
+
+For the creation of the realtime shadows I use the XEffects project available for
+Irrlicht from Ahmed Hilali.
+
+To be able to call the game executable from the editor for level testing I use the
+tiny-process-library from Ole Christian Eidheim.
+
+To be able to cast a ray in my game world I use the fast voxel traversal source code
+from Francis Engelmann, and the CastRayDDA example source code from David Barr, aka javidx9.
+Some needed line drawing code was taken from Josh A. Beam.
+
+This project currently also still includes collision detection source code from an game
+development article made by Miguel Gomez. But this implementation is currently not used.
+
+<lineseperator>
+
+I want to thank the following individuals for their contribution to this project:
+
+ArthurReboulSalze
+d3lm2
+mbillingr
+
+<lineseperator>
+
+The cloud images were taken from the sauerbraten game project. A note said that this cloud assets
+were probably made by remus.
+
+The camera sprite used in the editor was created by marcodiego.
+The author of the speedometer image is Tom Brough.
+The assumed author of the stop sign is Benedicto16.
+The stopwatch sprites author is listed as j4p4n.
 
