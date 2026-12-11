@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.10)
 
 project(hi-octane202x)
 project(hi-octane202x LANGUAGES CXX)
-project(hi-octane202x VERSION 0.60)
+project(hi-octane202x VERSION 0.61)
 
 configure_file(src/projectVersion.h.in projectVersion.h)
 
@@ -325,6 +325,7 @@ add_executable(hi-octane202x
     src/vanilla/vmlauncher.cpp
     src/vanilla/veffectmanager.h
     src/vanilla/veffectmanager.cpp
+    src/vanilla/vfixedstep.h
 
     src/vanilla/debug/dbginterface.h
     src/vanilla/debug/dbginterface.cpp

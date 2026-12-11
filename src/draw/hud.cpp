@@ -2082,7 +2082,7 @@ void HUD::RenderTargetSymbol(irr::f32 deltaTime) {
           ICameraSceneNode* actCamera = mGame->mSmgr->getActiveCamera();
 
           irr::core::vector3df targetPlayerPos =
-                mRace->mVCalc->VanillaToIrrlichtCoord(targetPlayer->ThingData->Position);
+                mRace->mVCalc->VanillaToIrrlichtCoord(targetPlayer->GetRenderView().Position);
 
           irr::core::vector2di targetPos = getScreenCoordinatesFrom3DPosition(targetPlayerPos, actCamera);
 
