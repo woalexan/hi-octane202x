@@ -59,18 +59,26 @@ public:
 
     Race* mRace = nullptr;
 
-
     //flight model constants
     MovementStruct IncrementAdd;
 
     VehicleViewStruct View;
+
+    const VehicleViewStruct& GetRenderView() const { return mHasPhysicsView ? mRenderView : View; }
+    void RestorePhysicsSceneNode();
+    void ApplyRenderSceneNode();
 
     //Needs to be public to be able to add it to
     //X-Effects filter, TODO: change later
     irr::scene::IMeshSceneNode* RecoveryNode = nullptr;
 
 private:
-    irr::f32 mAbsTimeIntegrator = 0.0f;
+
+    VFixedStep::Clock mActionClock;
+    VehicleViewStruct mPreviousPhysicsView{};
+    VehicleViewStruct mCurrentPhysicsView{};
+    VehicleViewStruct mRenderView{};
+    bool mHasPhysicsView = false;
 
     //In the original game the repair vehicle also reuses
     //the default race vehicle struct (with a lot of variables not used

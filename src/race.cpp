@@ -2063,6 +2063,10 @@ void Race::AdvanceTime(irr::f32 frameDeltaTime) {
         vehicle->RestorePhysicsSceneNode();
     }
 
+    for (VRepair* repairVehicle : mVanillaRepairVehicleVec) {
+        repairVehicle->RestorePhysicsSceneNode();
+    }
+
     //are we in Race start phase, if so also call
     //race start control function
     if (mCurrentPhase == DEF_RACE_PHASE_START) {
@@ -2268,6 +2272,10 @@ void Race::AdvanceTime(irr::f32 frameDeltaTime) {
     // have finished. GameLoopRace updates the camera and renders next.
     for (VVehicle* vehicle : mVanillaCraftVec) {
         vehicle->ApplyRenderSceneNode();
+    }
+
+    for (VRepair* repairVehicle : mVanillaRepairVehicleVec) {
+        repairVehicle->ApplyRenderSceneNode();
     }
 }
 
