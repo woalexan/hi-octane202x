@@ -178,11 +178,8 @@ public:
   //because some option changes can only become active
   //when restarting the game
   bool mDoubleResolutionCurrActive = false;
-
-  //The current active setting while the game is running
-  //because some option changes can only become active
-  //when restarting the game
   bool mFullScreenCurrActive = false;
+  bool mVSyncCurrActive = false;
 
   OriginalGameFolderInfoStruct* mOriginalGame = nullptr;
 

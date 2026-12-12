@@ -503,6 +503,7 @@ void Menue::InitActions() {
     ActSetVSync = new MenueAction(MENUE_ACTION_SETVSYNC);
     ActSetDoubleResolution = new MenueAction(MENUE_ACTION_SETDOUBLERESOLUTION);
     ActExitOptionsMenue = new MenueAction(MENUE_ACTION_EXITOPTIONSMENUE);
+    ActSetEnableFullScreen = new MenueAction(MENUE_ACTION_SETENABLEFULLSCREEN);
 
     /***************************
      * Info actions            *
@@ -672,6 +673,15 @@ void Menue::CreateMenueEntries() {
     * Video Details Option Menue Page   *
     * ***********************************/
 
+    //enable Fullscreen is a checkbox
+    if (mGame->mGameConfig->fullScreen) {
+        setValue = 1;
+    } else {
+        setValue = 0;
+    }
+
+    VideoDetailsPage->AddSliderMenueEntry("FULLSCREEN", true, setValue, 1, 1, ActSetEnableFullScreen);
+
     //enable double resolution is a checkbox
     if (mGame->mGameConfig->enableDoubleResolution) {
         setValue = 1;
@@ -699,14 +709,16 @@ void Menue::CreateMenueEntries() {
 
     VideoDetailsPage->AddSliderMenueEntry("ENABLE SHADOWS", true, setValue, 1, 1, ActSetEnableShadows);
 
+    //12.12.2026: Not using an UpgradedSky is not an option anymore right now :(
     //option to use the upgraded sky is a checkbox
-    if (mGame->mGameConfig->useUpgradedSky) {
+    /*if (mGame->mGameConfig->useUpgradedSky) {
         setValue = 1;
     } else {
         setValue = 0;
     }
 
-    VideoDetailsPage->AddSliderMenueEntry("UPGRADED SKY", true, setValue, 1, 1, ActSetUpgradedSky);
+    VideoDetailsPage->AddSliderMenueEntry("UPGRADED SKY", true, setValue, 1, 1, ActSetUpgradedSky);*/
+
     VideoDetailsPage->AddDefaultMenueEntry("MAIN OPTIONS", true, OptionMenuePage, ActReturnFromDetailsMenue);
 
     /*****************************

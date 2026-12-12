@@ -30,7 +30,10 @@
 
 bool InfrastructureBase::RestartRequiredToTakeOverOptionsChange() {
     //If the current used resolution differs with the configured one we need to restart
-    return (mDoubleResolutionCurrActive != mGameConfig->enableDoubleResolution);
+    //Or if we switch Fullscreen mode
+    return ((mDoubleResolutionCurrActive != mGameConfig->enableDoubleResolution) ||
+           (mFullScreenCurrActive != mGameConfig->fullScreen) ||
+            (mVSyncCurrActive != mGameConfig->enableVSync));
 }
 
 //Returns true in case of success, False otherwise
@@ -224,6 +227,7 @@ bool InfrastructureBase::ParseGameConfigXmlFile(irr::io::IXMLReader* xmlReader) 
    if (nodePntr == nullptr) {
        logging::Warning("ReadGameConfigXmlFile: Missing enableVSync field in game config Xml file, Restore default value");
        mGameConfig->enableVSync = DEFAULT_OPT_ENAVSYNC;
+       mVSyncCurrActive = DEFAULT_OPT_ENAVSYNC;
        allParseOk = false;
    } else {
        bool outBool;
@@ -234,6 +238,7 @@ bool InfrastructureBase::ParseGameConfigXmlFile(irr::io::IXMLReader* xmlReader) 
        }
 
        mGameConfig->enableVSync = outBool;
+       mVSyncCurrActive = outBool;
    }
 
    //get enableShadows setting
@@ -341,6 +346,8 @@ bool InfrastructureBase::ReadGameConfigXmlFile(IrrlichtDevice *device) {
     if (restoreDefaultValues) {
         //restore default configuration
         mGameConfig->enableVSync = DEFAULT_OPT_ENAVSYNC;
+        mVSyncCurrActive = DEFAULT_OPT_ENAVSYNC;
+
         mGameConfig->enableShadows = DEFAULT_OPT_ENASHADOWS;
         mGameConfig->useUpgradedSky = DEFAULT_OPT_UPGRADEDSKY;
 
@@ -638,7 +645,7 @@ bool InfrastructureBase::InitStage2() {
             mScreenRes.set(640,480);
         }
 
-        mDevice = createDevice(video::EDT_OPENGL, mScreenRes, 32, mFullScreenCurrActive, false, mGameConfig->enableVSync, mEventReceiver);
+        mDevice = createDevice(video::EDT_OPENGL, mScreenRes, 32, mFullScreenCurrActive, false, mVSyncCurrActive, mEventReceiver);
     } else if (mRunningAs == INFRA_RUNNING_AS_EDITOR) {
         mScreenRes.set(1280,960);
 

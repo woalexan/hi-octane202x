@@ -676,6 +676,14 @@ void Game::HandleMenueActions() {
         }
     }
 
+    if (pendingAction == MainMenue->ActSetEnableFullScreen) {
+        if (pendingAction->currSetValue == 0) {
+            mGameConfig->fullScreen = false;
+        } else {
+            mGameConfig->fullScreen = true;
+        }
+    }
+
     if (pendingAction == MainMenue->ActSetVSync) {
         if (pendingAction->currSetValue == 0) {
             mGameConfig->enableVSync = false;
@@ -1669,19 +1677,4 @@ Game::Game(int argc, char **argv) : InfrastructureBase(argc, argv, INFRA_RUNNING
 }
 
 Game::~Game() {
-    //cleanup background images
-    if (backgnd != nullptr) {
-        backgnd->drop();
-        backgnd = nullptr;
-    }
-
-    if (gameTitle != nullptr) {
-        gameTitle->drop();
-        gameTitle = nullptr;
-    }
-
-    if (raceLoadingScr != nullptr) {
-        raceLoadingScr->drop();
-        raceLoadingScr = nullptr;
-    }
 }

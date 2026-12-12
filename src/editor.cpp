@@ -2595,22 +2595,6 @@ Editor::Editor(int argc, char **argv) : InfrastructureBase(argc, argv, INFRA_RUN
 }
 
 Editor::~Editor() {
-    //cleanup background images
-    if (backgnd != nullptr) {
-        backgnd->drop();
-        backgnd = nullptr;
-    }
-
-    if (gameTitle != nullptr) {
-        gameTitle->drop();
-        gameTitle = nullptr;
-    }
-
-    if (raceLoadingScr != nullptr) {
-        raceLoadingScr->drop();
-        raceLoadingScr = nullptr;
-    }
-
     if (mCurrentStatusBarText != nullptr) {
            delete[] mCurrentStatusBarText;
     }
