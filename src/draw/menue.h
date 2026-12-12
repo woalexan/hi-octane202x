@@ -58,6 +58,7 @@
 #define MENUE_ACTION_SETSKIPINTRO 13
 #define MENUE_ACTION_STARTATTRIBUTION 14
 #define MENUE_ACTION_EXITOPTIONSMENUE 15
+#define MENUE_ACTION_SETENABLEFULLSCREEN 16
 
 //"special" menue actions
 #define MENUE_ACTION_CLOSERACESTATPAGE 101
@@ -391,6 +392,7 @@ private:
 
     //Menue definitions for video details
     MenuePage* VideoDetailsPage = nullptr;
+    MenueSingleEntry* EnableFullScreen = nullptr;
     MenueSingleEntry* EnableDoubleResolution = nullptr;
     MenueSingleEntry* EnableVSync = nullptr;
     MenueSingleEntry* EnableShadows = nullptr;
@@ -671,6 +673,7 @@ public:
     MenueAction* ActSetDifficultyLevel = nullptr;
     MenueAction* ActSkipIntro = nullptr;
 
+    MenueAction* ActSetEnableFullScreen = nullptr;
     MenueAction* ActSetDoubleResolution = nullptr;
     MenueAction* ActSetVSync = nullptr;
     MenueAction* ActSetEnableShadows = nullptr;

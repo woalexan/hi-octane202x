@@ -5,16 +5,17 @@ If you want to help in any way, or you have ideas or feedback please let me know
 
 This source code will only run if the user does possess and supply it with the original game data files.
 
-### Update 08.11.2026
-Since beginning of this year I am in the process of replacing my own older source code with new source code more or less based on the
-original games implementation. This will make my project feel much closer to the original. Right now the project contains old source code and
-new implementations in parallel, and in the near future I will begin to remove old now unnecessary parts step by step.
+### Update 12.12.2026
 
-I made a lot of progress over the last 5 months or so. This is already implemented:
+With the latest merge I was able to implement the physics improvement I received from the user ArthurReboulSalze. Which means the original vehicle physics calculations
+still run with an update rate of approx. 50 ms, but the visual rendering position is interpolated between the frames. Which means the vehicle movement looks now smooth.
+I extended his solution also on the repair vehicles. So that both the player vehicles and repair vehicles move much nicer now.
+
+Last week I was also creating a Release (Windows executable) for the very first time (v0.60). It can be found and downloaded from the GitHub page of this project. Please understand that the executable (Release) will not always contain the latest state of this project. Please use this windows executables at your own risk.
 
 #### Current state
 - Extraction of the original game data into usable file formats is working
-- Vehicle physics according to original game (Right now runs at ~50ms update period as the Playstation 1 version, will increase update rate later)
+- Vehicle physics implemented. Further improvements will be necessary in the future 
 - Booster, Machinegun, and Rocket Gun is implemented and working. Attacking players is working
 - Player stats (Health, Fuel, Ammo) and Recharging stations are working
 - HUD during the race is working
@@ -28,15 +29,13 @@ I made a lot of progress over the last 5 months or so. This is already implement
 - Broken glass effect on HUD does work
 - Rocket Gun and player craft triggers in levels are usable
 - Cones are implemented
-- Player rating is implemented (but needs to be still verified)
+- Player rating is implemented (but needs to be still verified, I believe right now there is a bug in it)
 - Steam effects at the race track are implemented in my own way (but particle system needs to be improved in the near future)
 
 #### TODO
 - Fine tune all sprite positions in the game (for example the explosions, machine gun bulltet hitting the ground)
 - Fix small morph bug with columns in the mine level
 - Implement missing routine that calculates the "behind-factor" that affects the difficulty of vehicle physics for the players depending on their current race position
-
-Note regarding Windows and Visual Studio (MSVC) for compiling: Thanks to the contribution (Bugfixes) of the user ArthurReboulSalze the project was building and working under Windows not a long time ago. If my changes in the meantime broke the project under Windows again, the necessary repair work should not be very extensive.
 
 ![level3_25122025](screenshots/level3-25122025.png)
 
@@ -46,11 +45,12 @@ Note regarding Windows and Visual Studio (MSVC) for compiling: Thanks to the con
 - game data
 - cmake >= 3.10
 - Irrlicht 1.8.5
-- SFML >= 3.0.1
+- SFML >= 3.1.0
 - libADLMIDI 1.5.1
-- freetype2 2.10.4
+- freetype 2.14.3
 
-The library versions listed above are known to result in successful compilation. Other library versions may work too. If you have problems with the freetype library or you do not want to use it you can comment out the define for `USE_FREETYPE` in file `definitions.h`. Only drawback will be that Irrlicht has to fall back on the integrated Gui font, which is very small and therefore could be difficult to read.
+The library versions listed above are known to result in successful compilation. Other library versions may work too. Since the latest CMakeLists.txt file modification CMake
+is now configured to automatically download and built the necessary SFML3 and freetype library from their GitHub repo while loading the project. For this the CMake FetchContent functionality is used.
 
 #### Prepare
 - copy the original game data to `build/originalgame`

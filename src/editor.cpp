@@ -1792,9 +1792,14 @@ void Editor::EditorLoop() {
     // how long it was since the last frame
     u32 then = mDevice->getTimer()->getTime();
 
-    while (mDevice->run() && (ExitEditor == false)) {
+    while (mDevice->run()) {
        /*  if (device->isWindowActive())
             {*/
+
+        if (ExitEditor) {
+            //Tell Irrlicht that we want to exit
+            mDevice->closeDevice();
+        }
 
         //Work out a frame delta time.
         const u32 now = mDevice->getTimer()->getTime();
@@ -1963,8 +1968,6 @@ void Editor::EditorLoop() {
                      }
             //}
    }
-
-   mDriver->drop();
 }
 
 bool Editor::CreateNewEditorSession(std::string levelRootPath, std::string levelName) {
@@ -2592,22 +2595,6 @@ Editor::Editor(int argc, char **argv) : InfrastructureBase(argc, argv, INFRA_RUN
 }
 
 Editor::~Editor() {
-    //cleanup background images
-    if (backgnd != nullptr) {
-        backgnd->drop();
-        backgnd = nullptr;
-    }
-
-    if (gameTitle != nullptr) {
-        gameTitle->drop();
-        gameTitle = nullptr;
-    }
-
-    if (raceLoadingScr != nullptr) {
-        raceLoadingScr->drop();
-        raceLoadingScr = nullptr;
-    }
-
     if (mCurrentStatusBarText != nullptr) {
            delete[] mCurrentStatusBarText;
     }

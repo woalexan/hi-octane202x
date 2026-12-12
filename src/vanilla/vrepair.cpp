@@ -36,6 +36,7 @@
 #include "vcalc.h"
 #include "vtrack.h"
 #include "../game.h"
+#include "vfixedstep.h"
 #include "vvehicle.h"
 #include "vthing.h"
 
@@ -134,6 +135,8 @@ void VRepair::initialiseVEHICLE_POLICE_HELICOPTER() {
     //a random picked value, I am not sure if the game
     //actually initializes this and to which value
     ThingData->CollideSize.set(1.0f, 1.0f, 1.0f);
+
+    mHasPhysicsView = false;
 }
 
 void VRepair::repair_vehicle_move_toward(irr::core::vector3df t_position,
@@ -347,7 +350,7 @@ void VRepair::repair_vehicle_set_camera() {
     View.Position = ThingData->Position + irr::core::vector3df(0.0f, 0.0f, 0.8f);
     View.AngleXY = ThingData->Movement.AngleXY;
     View.AngleZY = ThingData->Movement.AngleZY;
-    View.AngleXZ = ThingData->Movement.AngleXZ; // + 4.0f * Increment.AngleXY;
+    View.AngleXZ = ThingData->Movement.AngleXZ;
 }
 
 void VRepair::repair_vehicle_execute_action0x1A(irr::core::vector3df pos1,
@@ -603,9 +606,21 @@ void VRepair::Update(irr::f32 frameDeltaTime) {
     irr::core::vector3df position2;
     irr::core::vector3df delta;
 
-    mAbsTimeIntegrator += frameDeltaTime;
-    if (mAbsTimeIntegrator >= 0.05) {
-        mAbsTimeIntegrator = 0.0f;
+    if (!mHasPhysicsView) {
+        repair_vehicle_set_camera();
+        mPreviousPhysicsView = mCurrentPhysicsView = mRenderView = View;
+        mHasPhysicsView = true;
+    }
+
+    mActionClock.Advance(frameDeltaTime);
+    for (int step = 0; step < VFixedStep::MaxStepsPerFrame && mActionClock.PopStep(); ++step) {
+        if (!mHasPhysicsView) {
+            repair_vehicle_set_camera();
+            mPreviousPhysicsView = mCurrentPhysicsView = mRenderView = View;
+            mHasPhysicsView = true;
+        }
+
+        mPreviousPhysicsView = mCurrentPhysicsView;
 
         //the following code should run every ~50ms
         //timing close enough when called
@@ -663,6 +678,13 @@ void VRepair::Update(irr::f32 frameDeltaTime) {
             }
         }
 
+        mCurrentPhysicsView = View;
+        // Respawns and far moves should appear immediately, without a
+        // visible trip across the map between unrelated physics positions.
+        if ((mCurrentPhysicsView.Position - mPreviousPhysicsView.Position).getLengthSQ() > 4.0f) {
+               mPreviousPhysicsView = mCurrentPhysicsView;
+        }
+
         UpdateSceneNode();
 
         //we need to update the TimeSlice variable in
@@ -671,3 +693,34 @@ void VRepair::Update(irr::f32 frameDeltaTime) {
     }
 }
 
+void VRepair::RestorePhysicsSceneNode() {
+    if (mHasPhysicsView && RecoveryNode != nullptr) {
+        mRace->UpdateSceneNodeModel(RecoveryNode, &View);
+    }
+}
+
+void VRepair::ApplyRenderSceneNode() {
+    if (!mHasPhysicsView) {
+        return;
+    }
+    if (RecoveryNode == nullptr) {
+        mRenderView = View;
+        return;
+    }
+
+    // If craft is moved after its own physics update by something else:
+    // Such external movement must never be blended with the old position.
+    if (View.Position != mCurrentPhysicsView.Position ||
+        View.AngleXY != mCurrentPhysicsView.AngleXY ||
+        View.AngleZY != mCurrentPhysicsView.AngleZY ||
+        View.AngleXZ != mCurrentPhysicsView.AngleXZ) {
+        mPreviousPhysicsView = mCurrentPhysicsView = View;
+        UpdateSceneNode();
+    }
+
+    // Gameplay uses View and the physical scene node throughout AdvanceTime.
+    // The displayed model and camera may use the in-between pose afterwards.
+    mRenderView = VFixedStep::InterpolateView(mPreviousPhysicsView,
+                                              mCurrentPhysicsView, mActionClock.Fraction());
+    mRace->UpdateSceneNodeModel(RecoveryNode, &mRenderView);
+}

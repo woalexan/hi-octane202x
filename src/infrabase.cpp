@@ -30,7 +30,10 @@
 
 bool InfrastructureBase::RestartRequiredToTakeOverOptionsChange() {
     //If the current used resolution differs with the configured one we need to restart
-    return (mDoubleResolutionCurrActive != mGameConfig->enableDoubleResolution);
+    //Or if we switch Fullscreen mode
+    return ((mDoubleResolutionCurrActive != mGameConfig->enableDoubleResolution) ||
+           (mFullScreenCurrActive != mGameConfig->fullScreen) ||
+            (mVSyncCurrActive != mGameConfig->enableVSync));
 }
 
 //Returns true in case of success, False otherwise
@@ -57,6 +60,9 @@ bool InfrastructureBase::WriteGameConfigXmlFile(IrrlichtDevice *device) {
 
      //section for config
      writer->writeElement(L"graphics");
+     writer->writeLineBreak();
+
+     writer->writeElement(L"setting",true, L"name", L"fullScreen" , L"value", BoolToXmlSettingStr(mGameConfig->fullScreen).c_str());
      writer->writeLineBreak();
 
      writer->writeElement(L"setting",true, L"name", L"enableDoubleResolution" , L"value", BoolToXmlSettingStr(mGameConfig->enableDoubleResolution).c_str());
@@ -95,43 +101,9 @@ bool InfrastructureBase::WriteGameConfigXmlFile(IrrlichtDevice *device) {
      return true;
 }
 
-//Returns true in case of success, False otherwise
-bool InfrastructureBase::ReadGameConfigXmlFile(IrrlichtDevice *device) {
-    //does this file exist?
-    std::string cfgFileName(mGameRootDir.c_str());
-    cfgFileName.append("/hi-octane202x.xml");
-    if (!(FileExists(cfgFileName.c_str()) == 1)) {
-        //file does not exist
-        logging::Warning("Game configuration Xml file not found, recreate default configuration");
-
-        //default configuration
-        //use everything "vanilla", only the sky will not
-        mGameConfig->enableVSync = true;
-        mGameConfig->enableShadows = false;
-        mGameConfig->useUpgradedSky = true;
-        mGameConfig->enableDoubleResolution = false;
-        mDoubleResolutionCurrActive = false;
-        mGameConfig->skipIntro = false;
-
-        if (!WriteGameConfigXmlFile(device)) {
-            logging::Error("Writing new game configuration Xml file failed!");
-            return false;
-        }
-
-        return true;
-    }
-
-    //Config file exists, read the current settings
-    //create the Xml Reader
-    irr::io::IXMLReader* xmlReader = device->getFileSystem()->createXMLReader(cfgFileName.c_str());
-    if (!xmlReader) {
-        std::string overallMsg("Failed to read game Xml config file ");
-        overallMsg.append(cfgFileName);
-        overallMsg.append("!");
-        logging::Error(overallMsg);
-
-        return false;
-    }
+//Returns true in case all config values were parsed properly, False otherwise
+bool InfrastructureBase::ParseGameConfigXmlFile(irr::io::IXMLReader* xmlReader) {
+    bool allParseOk = true;
 
     const irr::core::stringw settingTag(L"setting");
     const irr::core::stringw graphicsSetupTag(L"graphics");
@@ -206,22 +178,43 @@ bool InfrastructureBase::ReadGameConfigXmlFile(IrrlichtDevice *device) {
        }
    }
 
-   // don't forget to delete the xml reader
-   xmlReader->drop();
-
    irr::core::map<irr::core::stringw, irr::core::stringw>::Node* nodePntr;
+
+   //get fullScreen setting
+   nodePntr = graphicsSetupMap.find(L"fullScreen");
+
+   if (nodePntr == nullptr) {
+       logging::Warning("ReadGameConfigXmlFile: Missing fullScreen field in game config Xml file, Restore default value");
+       mFullScreenCurrActive = DEFAULT_OPT_FULLSCREEN;
+       mGameConfig->fullScreen = DEFAULT_OPT_FULLSCREEN;
+
+       allParseOk = false;
+   } else {
+       bool outBool;
+       if (!XmlSettingStrToBool(nodePntr->getValue(), outBool)) {
+           logging::Warning("ReadGameConfigXmlFile: Missformed field value for fullScreen in game config Xml file, Restore default value");
+           outBool = DEFAULT_OPT_FULLSCREEN;
+           allParseOk = false;
+       }
+
+       mGameConfig->fullScreen = outBool;
+       mFullScreenCurrActive = outBool;
+   }
 
    //get double resolution setting
    nodePntr = graphicsSetupMap.find(L"enableDoubleResolution");
 
    if (nodePntr == nullptr) {
-       logging::Error("ReadGameConfigXmlFile: Missing enableDoubleResolution field in game config Xml file");
-       return false;
+       logging::Warning("ReadGameConfigXmlFile: Missing enableDoubleResolution field in game config Xml file, Restore default value");
+       mGameConfig->enableDoubleResolution = DEFAULT_OPT_DOUBLERESOLUTION;
+       mDoubleResolutionCurrActive = DEFAULT_OPT_DOUBLERESOLUTION;
+       allParseOk = false;
    } else {
        bool outBool;
        if (!XmlSettingStrToBool(nodePntr->getValue(), outBool)) {
-           logging::Error("ReadGameConfigXmlFile: Missformed field value for enableDoubleResolution in game config Xml file");
-           return false;
+           logging::Warning("ReadGameConfigXmlFile: Missformed field value for enableDoubleResolution in game config Xml file, Restore default value");
+           outBool = DEFAULT_OPT_DOUBLERESOLUTION;
+           allParseOk = false;
        }
 
        mGameConfig->enableDoubleResolution = outBool;
@@ -232,29 +225,35 @@ bool InfrastructureBase::ReadGameConfigXmlFile(IrrlichtDevice *device) {
    nodePntr = graphicsSetupMap.find(L"enableVSync");
 
    if (nodePntr == nullptr) {
-       logging::Error("ReadGameConfigXmlFile: Missing enableVSync field in game config Xml file");
-       return false;
+       logging::Warning("ReadGameConfigXmlFile: Missing enableVSync field in game config Xml file, Restore default value");
+       mGameConfig->enableVSync = DEFAULT_OPT_ENAVSYNC;
+       mVSyncCurrActive = DEFAULT_OPT_ENAVSYNC;
+       allParseOk = false;
    } else {
        bool outBool;
        if (!XmlSettingStrToBool(nodePntr->getValue(), outBool)) {
-           logging::Error("ReadGameConfigXmlFile: Missformed field value for enableVSync in game config Xml file");
-           return false;
+           logging::Warning("ReadGameConfigXmlFile: Missformed field value for enableVSync in game config Xml file, Restore default value");
+           outBool = DEFAULT_OPT_ENAVSYNC;
+           allParseOk = false;
        }
 
        mGameConfig->enableVSync = outBool;
+       mVSyncCurrActive = outBool;
    }
 
    //get enableShadows setting
    nodePntr = graphicsSetupMap.find(L"enableShadows");
 
    if (nodePntr == nullptr) {
-       logging::Error("ReadGameConfigXmlFile: Missing enableShadows field in game config Xml file");
-       return false;
+       logging::Warning("ReadGameConfigXmlFile: Missing enableShadows field in game config Xml file, Restore default value");
+       mGameConfig->enableShadows = DEFAULT_OPT_ENASHADOWS;
+       allParseOk = false;
    } else {
        bool outBool;
        if (!XmlSettingStrToBool(nodePntr->getValue(), outBool)) {
-           logging::Error("ReadGameConfigXmlFile: Missformed field value for enableShadows in game config Xml file");
-           return false;
+           logging::Warning("ReadGameConfigXmlFile: Missformed field value for enableShadows in game config Xml file, Restore default value");
+           outBool = DEFAULT_OPT_ENASHADOWS;
+           allParseOk = false;
        }
 
        mGameConfig->enableShadows = outBool;
@@ -264,13 +263,15 @@ bool InfrastructureBase::ReadGameConfigXmlFile(IrrlichtDevice *device) {
    nodePntr = graphicsSetupMap.find(L"useUpgradedSky");
 
    if (nodePntr == nullptr) {
-       logging::Error("ReadGameConfigXmlFile: Missing useUpgradedSky field in game config Xml file");
-       return false;
+       logging::Warning("ReadGameConfigXmlFile: Missing useUpgradedSky field in game config Xml file, Restore default value");
+       mGameConfig->useUpgradedSky = DEFAULT_OPT_UPGRADEDSKY;
+       allParseOk = false;
    } else {
        bool outBool;
        if (!XmlSettingStrToBool(nodePntr->getValue(), outBool)) {
-           logging::Error("ReadGameConfigXmlFile: Missformed field value for useUpgradedSky in game config Xml file");
-           return false;
+           logging::Warning("ReadGameConfigXmlFile: Missformed field value for useUpgradedSky in game config Xml file, Restore default value");
+           outBool = DEFAULT_OPT_UPGRADEDSKY;
+           allParseOk = false;
        }
 
        mGameConfig->useUpgradedSky = outBool;
@@ -280,17 +281,92 @@ bool InfrastructureBase::ReadGameConfigXmlFile(IrrlichtDevice *device) {
    nodePntr = introSetupMap.find(L"skipIntro");
 
    if (nodePntr == nullptr) {
-       logging::Error("ReadGameConfigXmlFile: Missing skipIntro field in game config Xml file");
-       return false;
+       logging::Warning("ReadGameConfigXmlFile: Missing skipIntro field in game config Xml file, Restore default value");
+       mGameConfig->skipIntro = DEFAULT_OPT_SKIPINTRO;
+       allParseOk = false;
    } else {
        bool outBool;
        if (!XmlSettingStrToBool(nodePntr->getValue(), outBool)) {
-           logging::Error("ReadGameConfigXmlFile: Missformed field value for skipIntro in game config Xml file");
-           return false;
+           logging::Warning("ReadGameConfigXmlFile: Missformed field value for skipIntro in game config Xml file, Restore default value");
+           outBool = DEFAULT_OPT_SKIPINTRO;
+           allParseOk = false;
        }
 
        mGameConfig->skipIntro = outBool;
    }
+
+   return allParseOk;
+}
+
+//Returns true in case of success, False otherwise
+bool InfrastructureBase::ReadGameConfigXmlFile(IrrlichtDevice *device) {
+    irr::io::IXMLReader* xmlReader = nullptr;
+    bool rewriteGameConfigFile = false;
+    bool restoreDefaultValues = false;
+    bool parseSuccess = false;
+
+    //does this file exist?
+    std::string cfgFileName(mGameRootDir.c_str());
+    cfgFileName.append("/hi-octane202x.xml");
+
+    if (FileExists(cfgFileName.c_str()) == 1) {
+        //Config file exists, try to read and parse the config file
+
+        //create the Xml Reader
+        xmlReader = device->getFileSystem()->createXMLReader(cfgFileName.c_str());
+        if (!xmlReader) {
+            std::string overallMsg("Failed to read game Xml config file ");
+            overallMsg.append(cfgFileName);
+            overallMsg.append("! Restore default settings and rewrite config file");
+            logging::Error(overallMsg);
+
+            rewriteGameConfigFile = true;
+            restoreDefaultValues = true;
+        } else {
+            parseSuccess = ParseGameConfigXmlFile(xmlReader);
+
+            // don't forget to delete the xml reader
+            xmlReader->drop();
+
+            if (!parseSuccess) {
+                //Some config information was missing or was malformed
+                //default value of option thas caused the issue was restored in
+                //ParseGameConfigXmlFile method
+                //we just need to rewrite the config into the file
+                rewriteGameConfigFile = true;
+            }
+        }
+    } else {
+        //file does not exist
+        logging::Warning("Game configuration Xml file not found, recreate default configuration");
+        rewriteGameConfigFile = true;
+        restoreDefaultValues = true;
+    }
+
+    if (restoreDefaultValues) {
+        //restore default configuration
+        mGameConfig->enableVSync = DEFAULT_OPT_ENAVSYNC;
+        mVSyncCurrActive = DEFAULT_OPT_ENAVSYNC;
+
+        mGameConfig->enableShadows = DEFAULT_OPT_ENASHADOWS;
+        mGameConfig->useUpgradedSky = DEFAULT_OPT_UPGRADEDSKY;
+
+        mGameConfig->enableDoubleResolution = DEFAULT_OPT_DOUBLERESOLUTION;
+        mDoubleResolutionCurrActive = DEFAULT_OPT_DOUBLERESOLUTION;
+
+        mGameConfig->fullScreen = DEFAULT_OPT_FULLSCREEN;
+        mFullScreenCurrActive = DEFAULT_OPT_FULLSCREEN;
+
+        mGameConfig->skipIntro = DEFAULT_OPT_SKIPINTRO;
+    }
+
+    //do we need to rewrite the game config file?
+    if (rewriteGameConfigFile) {
+        if (!WriteGameConfigXmlFile(device)) {
+            logging::Error("Writing new game configuration Xml file failed!");
+            return false;
+        }
+    }
 
    return true;
 }
@@ -569,13 +645,13 @@ bool InfrastructureBase::InitStage2() {
             mScreenRes.set(640,480);
         }
 
-        mFullscreen = false;
-        mDevice = createDevice(video::EDT_OPENGL, mScreenRes, 32, mFullscreen, false, mGameConfig->enableVSync, mEventReceiver);
+        mDevice = createDevice(video::EDT_OPENGL, mScreenRes, 32, mFullScreenCurrActive, false, mVSyncCurrActive, mEventReceiver);
     } else if (mRunningAs == INFRA_RUNNING_AS_EDITOR) {
         mScreenRes.set(1280,960);
 
-        mFullscreen = false;
-        mDevice = createDevice(video::EDT_OPENGL, mScreenRes, 32, mFullscreen, false, true, mEventReceiver);
+        //for Editor never do Fullscreen
+        mFullScreenCurrActive = false;
+        mDevice = createDevice(video::EDT_OPENGL, mScreenRes, 32, mFullScreenCurrActive, false, true, mEventReceiver);
     } else {
         //unknown program run mode, quit
         logging::Error("Unknown infrastructure program run mode, Exit!");
@@ -587,8 +663,10 @@ bool InfrastructureBase::InitStage2() {
         return false;
     }
 
-    //do not allow window resizing in windowed mode
-    mDevice->setResizable(false);
+    if (!mFullScreenCurrActive) {
+        //do not allow window resizing in windowed mode
+        mDevice->setResizable(false);
+    }
 
     //get pointer to video driver, Irrlicht scene manager
     mDriver = mDevice->getVideoDriver();
@@ -694,6 +772,27 @@ bool InfrastructureBase::InitStage3() {
     }
 
     return true;
+}
+
+void InfrastructureBase::ShutDown() {
+    bool needRestore = false;
+
+    if ((mRunningAs == INFRA_RUNNING_AS_GAME) && mFullScreenCurrActive && ((mScreenRes.Width != mNativeResolution.Width) || (mScreenRes.Height != mNativeResolution.Height))) {
+        needRestore = true;
+    }
+
+    //Drop the Irrlicht device
+    mDevice->drop();
+
+    //restore initial desktop resolution if necessary
+    if (needRestore) {
+         //create a new device with the initial desktop resolution, so that the resolution is restored
+         //when exiting
+         mDevice = createDevice(video::EDT_OPENGL, mNativeResolution, 32, mFullScreenCurrActive, false, true, 0);
+
+         //Drop device again
+         mDevice->drop();
+     }
 }
 
 //returns true if Gui Event should be canceled
@@ -2890,6 +2989,8 @@ InfrastructureBase::~InfrastructureBase() {
     if (mRandomGenerator != nullptr) {
         delete mRandomGenerator;
     }
+
+    ShutDown();
 
     //if we did logging into a log file before
     //stop it

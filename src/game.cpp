@@ -676,6 +676,14 @@ void Game::HandleMenueActions() {
         }
     }
 
+    if (pendingAction == MainMenue->ActSetEnableFullScreen) {
+        if (pendingAction->currSetValue == 0) {
+            mGameConfig->fullScreen = false;
+        } else {
+            mGameConfig->fullScreen = true;
+        }
+    }
+
     if (pendingAction == MainMenue->ActSetVSync) {
         if (pendingAction->currSetValue == 0) {
             mGameConfig->enableVSync = false;
@@ -1088,7 +1096,7 @@ void Game::GameLoopLoadRaceScreen() {
         //for the demo do not add a human player, but add computer players
         mPilotsNextRace = mGameAssets->GetPilotInfoNextRace(false, true);
 
-        if (this->CreateNewRace(nextRaceLevelNr, mPilotsNextRace, mGameAssets->mRaceTrackVec->at(nextRaceLevelNr-1)->currSelNrLaps,
+        if (this->CreateNewRace(nextRaceLevelNr, mPilotsNextRace, mGameAssets->mRaceTrackVec->at(nextRaceLevelNr-1)->defaultNrLaps,
                                 true, mDebugRace)) {
              mGameState = DEF_GAMESTATE_RACE;
              CleanupPilotInfo(mPilotsNextRace);
@@ -1356,9 +1364,14 @@ void Game::MainGameLoop() {
     // how long it was since the last frame
     u32 then = mDevice->getTimer()->getTime();
 
-    while (mDevice->run() && (ExitGame == false)) {
+    while (mDevice->run()) {
        /*  if (device->isWindowActive())
             {*/
+
+        if (ExitGame) {
+            //Tell Irrlicht that we want to exit
+            mDevice->closeDevice();
+        }
 
         //Work out a frame delta time.
         const u32 now = mDevice->getTimer()->getTime();
@@ -1454,8 +1467,6 @@ void Game::MainGameLoop() {
    //delete sound/music
    delete gameSoundEngine;
    delete gameMusicPlayer;
-
-   mDriver->drop();
 }
 
 void Game::CleanupPilotInfo(std::vector<PilotInfoStruct*> &pilotInfo) {
@@ -1666,19 +1677,4 @@ Game::Game(int argc, char **argv) : InfrastructureBase(argc, argv, INFRA_RUNNING
 }
 
 Game::~Game() {
-    //cleanup background images
-    if (backgnd != nullptr) {
-        backgnd->drop();
-        backgnd = nullptr;
-    }
-
-    if (gameTitle != nullptr) {
-        gameTitle->drop();
-        gameTitle = nullptr;
-    }
-
-    if (raceLoadingScr != nullptr) {
-        raceLoadingScr->drop();
-        raceLoadingScr = nullptr;
-    }
 }

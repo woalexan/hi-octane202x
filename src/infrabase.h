@@ -30,6 +30,14 @@ using namespace irr::gui;
 //valid size of the unpacked level file in bytes
 #define INFRA_LEVEL_FILE_VALIDSIZE_BYTES 896140
 
+//default setting for Fullscreen option
+#define DEFAULT_OPT_FULLSCREEN false
+#define DEFAULT_OPT_DOUBLERESOLUTION false
+#define DEFAULT_OPT_ENAVSYNC true
+#define DEFAULT_OPT_ENASHADOWS false
+#define DEFAULT_OPT_UPGRADEDSKY true
+#define DEFAULT_OPT_SKIPINTRO false
+
 /************************
  * Forward declarations *
  ************************/
@@ -100,6 +108,7 @@ struct MapConfigStruct {
 
 struct GameConfigStruct {
    bool enableDoubleResolution;
+   bool fullScreen;
    bool useUpgradedSky;
    bool enableShadows;
    bool enableVSync;
@@ -169,6 +178,8 @@ public:
   //because some option changes can only become active
   //when restarting the game
   bool mDoubleResolutionCurrActive = false;
+  bool mFullScreenCurrActive = false;
+  bool mVSyncCurrActive = false;
 
   OriginalGameFolderInfoStruct* mOriginalGame = nullptr;
 
@@ -284,6 +295,8 @@ public:
   bool InitStage2();
   bool InitStage3();
 
+  void ShutDown();
+
   bool WriteGameConfigXmlFile(IrrlichtDevice *device);
   bool WriteFontInfoXmlFile(IrrlichtDevice *device, irr::io::path fontPath, irr::video::SColor transColor);
 
@@ -298,9 +311,6 @@ public:
                              irr::u8 nrBlocks, irr::s8 nrBlocksFilled);
 
 private:
-  //Irrlicht stuff
-  bool mFullscreen;
-
   IGUIFont* fontAndika;
 
   //this paths are all absolute paths
@@ -328,6 +338,7 @@ private:
   bool ParseOriginalGameCreditsWorkaround(std::vector<uint8_t> mGameCreditsInformation, size_t startIdx);
 
   bool ReadGameConfigXmlFile(IrrlichtDevice *device);
+  bool ParseGameConfigXmlFile(irr::io::IXMLReader* xmlReader);
 
   void ModelRotate(irr::scene::ISceneNode *node, irr::core::vector3df rot);
   void ModelYaw(irr::scene::ISceneNode *node, irr::f32 rot);
