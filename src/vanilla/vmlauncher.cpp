@@ -295,7 +295,7 @@ VThing* VMLauncher::CreateMissileShot(irr::core::vector3df* position,
 
 //Mainly contains the functionality of function
 //processWEAPON_ROCKET_GUN of the original game
-void VMLauncher::Update(irr::f32 frameDeltaTime) {
+void VMLauncher::Update() {
     int16_t v9;
     irr::f32 angleXY;
     irr::f32 angleXZ;
@@ -311,77 +311,70 @@ void VMLauncher::Update(irr::f32 frameDeltaTime) {
     int16_t triggerTime = 0;
     irr::core::vector3df irrPos;
 
-    //add delta time up to see when we need to update
-    //the slower parts of the MGun
-    mAbsTimeAcc += frameDeltaTime;
+    std::vector<MMissileShotStruct*>::iterator it2;
+    MMissileShotStruct* pntrMissileShot;
 
-    if (mAbsTimeAcc >= 0.05f) {
-        mAbsTimeAcc = 0.0f;
+    //cleanup all missile shot objects that were marked to be cleaned up
+    for (it2 = mMissileShotVec.begin(); it2 != mMissileShotVec.end(); ) {
+        if ((*it2)->ReadyForCleanup) {
+            pntrMissileShot = (*it2);
 
-        std::vector<MMissileShotStruct*>::iterator it2;
-        MMissileShotStruct* pntrMissileShot;
+            it2 = mMissileShotVec.erase(it2);
 
-        //cleanup all missile shot objects that were marked to be cleaned up
-        for (it2 = mMissileShotVec.begin(); it2 != mMissileShotVec.end(); ) {
-            if ((*it2)->ReadyForCleanup) {
-                pntrMissileShot = (*it2);
-
-                it2 = mMissileShotVec.erase(it2);
-
-                delete pntrMissileShot;
-            } else {
-                ++it2;
-            }
+            delete pntrMissileShot;
+        } else {
+            ++it2;
         }
+    }
 
-        //update all currently existing missile shots
-        std::vector<MMissileShotStruct*>::reverse_iterator itShot;
+    //update all currently existing missile shots
+    std::vector<MMissileShotStruct*>::reverse_iterator itShot;
 
-        //30.08.2026: We need to iterate in reverse order so that the underlying Things
-        //stuff with Parents and Childs works. At least it seems so.
-        for (itShot = mMissileShotVec.rbegin(); itShot != mMissileShotVec.rend(); ++itShot) {
-            //was the Thing itself of this MissileShot already deleted?
-            //If so nothing to do anymore
-            if ((*itShot)->ThingPntr == nullptr)
-                continue;
+    //30.08.2026: We need to iterate in reverse order so that the underlying Things
+    //stuff with Parents and Childs works. At least it seems so.
+    for (itShot = mMissileShotVec.rbegin(); itShot != mMissileShotVec.rend(); ++itShot) {
+        //was the Thing itself of this MissileShot already deleted?
+        //If so nothing to do anymore
+        if ((*itShot)->ThingPntr == nullptr)
+            continue;
 
-            if (((*itShot)->ThingPntr->Status & 4) != 0) {
-                mParentRace->mThingManager->thing_remove((*itShot)->ThingPntr);
-                (*itShot)->ThingPntr = nullptr;
-                (*itShot)->ReadyForCleanup = true;
-            } else {
-                 processSHOT_MISSILE((*itShot));
+        if (((*itShot)->ThingPntr->Status & 4) != 0) {
+            mParentRace->mThingManager->thing_remove((*itShot)->ThingPntr);
+            (*itShot)->ThingPntr = nullptr;
+            (*itShot)->ReadyForCleanup = true;
+        } else {
+            processSHOT_MISSILE((*itShot));
 
-                 //we need to update the TimeSlice variable in
-                 //the SHOT_MISSILE Thing
-                 mParentRace->mThingManager->UpdateTimeSlice((*itShot)->ThingPntr);
-            }
+            //we need to update the TimeSlice variable in
+            //the SHOT_MISSILE Thing
+            mParentRace->mThingManager->UpdateTimeSlice((*itShot)->ThingPntr);
         }
+    }
 
-        //The source code below which is taken from "processWEAPON_ROCKET_GUN"
-        //has to be executed every ~50ms according to measurements in the
-        //emulator using the original game
-        if (mOwner != nullptr) {
-            if (Trigger) {
-                if (!TriggerTime) {
-                   v9 = mOwner->Stats.Weapons;
-                   if (v9 >= 1666) {
-                      //is no computer player?
-                      if (mOwner->GetControlOrigin() != 8) {
-                         mOwner->Stats.Weapons = v9 - 1666;
-                         mOwner->Conditions.WeaponsUsed += 1666;
-                      }
-                      angleXZ = mOwner->View.AngleXZ;
-                      angleXY = mOwner->View.AngleXY;
-                      angleZY = mOwner->View.AngleZY;
-                      if (Target) {
-                          targetVehicle = mParentRace->GetVehicleWithId((size_t)(Target));
-                          angleXY = mParentRace->mVCalc->angle_get_xy(mOwner->ThingData->Position, targetVehicle->ThingData->Position);
-                          angleZY = mParentRace->mVCalc->angle_get_zy(mOwner->ThingData->Position, targetVehicle->ThingData->Position);
-                      }
-                      upgrade = Upgrade;
-                      v13 = 1;
-                      if (upgrade >= 0) {
+    //The source code below which is taken from "processWEAPON_ROCKET_GUN"
+    //has to be executed every ~50ms according to measurements in the
+    //emulator using the original game
+    if (mOwner != nullptr) {
+        if (Trigger) {
+            if (!TriggerTime) {
+                v9 = mOwner->Stats.Weapons;
+                if (v9 >= 1666) {
+                    //is no computer player?
+                    if (mOwner->GetControlOrigin() != 8) {
+                        mOwner->Stats.Weapons = v9 - 1666;
+                        mOwner->Conditions.WeaponsUsed += 1666;
+                    }
+                    angleXZ = mOwner->View.AngleXZ;
+                    angleXY = mOwner->View.AngleXY;
+                    angleZY = mOwner->View.AngleZY;
+                    if (Target) {
+                        targetVehicle = mParentRace->GetVehicleWithId((size_t)(Target));
+                        angleXY = mParentRace->mVCalc->angle_get_xy(mOwner->ThingData->Position, targetVehicle->ThingData->Position);
+                        angleZY = mParentRace->mVCalc->angle_get_zy(mOwner->ThingData->Position, targetVehicle->ThingData->Position);
+                    }
+                    upgrade = Upgrade;
+                    v13 = 1;
+                    if (upgrade >= 0) {
                         if (upgrade < 3 || (v13 = 2, upgrade == 3)) {
                              p_Position = &mOwner->ThingData->Position;
                              do {
@@ -426,19 +419,18 @@ void VMLauncher::Update(irr::f32 frameDeltaTime) {
                              Trigger = 0;
                              return;
                         }
-                      }
-                   }
-    VMLauncherUpdate_LABEL_31:
-                   Trigger = 0;
-                   return;
+                    }
                 }
-            } else {
-                triggerTime = TriggerTime;
+VMLauncherUpdate_LABEL_31:
+                Trigger = 0;
+                return;
             }
-            if (triggerTime > 0) {
-                TriggerTime = triggerTime - 1;
-            }
-            goto VMLauncherUpdate_LABEL_31;
+        } else {
+            triggerTime = TriggerTime;
         }
+        if (triggerTime > 0) {
+            TriggerTime = triggerTime - 1;
+        }
+        goto VMLauncherUpdate_LABEL_31;
     }
 }

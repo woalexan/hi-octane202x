@@ -63,8 +63,6 @@ private:
     //from Thing (ThingWeapon)
     int16_t TriggerRestrictionCount = 0;
 
-    irr::f32 mAbsTimeAcc = 0.0f;
-
     std::vector<MMissileShotStruct*> mMissileShotVec;
 
     void initialiseSHOT_MISSILE(MMissileShotStruct* whichMissileShot);
@@ -78,7 +76,7 @@ public:
     VMLauncher(Race* parentRace, VVehicle* owner);
     ~VMLauncher();
 
-    void Update(irr::f32 frameDeltaTime);
+    void Update();
 
     //variables moved here
     //from Thing (ThingWeapon)

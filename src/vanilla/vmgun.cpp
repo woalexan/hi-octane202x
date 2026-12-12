@@ -406,7 +406,7 @@ void VMGun::CleanupBulletThing(BulletThingStruct* whichBulletThing) {
 //This function mostly implements the functionality
 //of the function "processWEAPON_MINI_GUN" of the
 //original game
-void VMGun::Update(irr::f32 frameDeltaTime) {
+void VMGun::Update() {
     int32_t v5;
     int32_t v10;
     int16_t triggerRestrictionCount;
@@ -422,107 +422,99 @@ void VMGun::Update(irr::f32 frameDeltaTime) {
     VThing* v12;
     irr::core::vector3df irrPos;
 
-    //add delta time up to see when we need to update
-    //the slower parts of the MGun
-    mAbsTimeAcc += frameDeltaTime;
+    //cleanup all currently existing but not useful anymore
+    //bulletEffect objects
+    BulletThingStruct* pntrBulletEffect;
+    bool deleteObj;
 
-    if (mAbsTimeAcc >= 0.05f) {
-        mAbsTimeAcc = 0.0f;
-
-        //cleanup all currently existing but not useful anymore
-        //bulletEffect objects
-        BulletThingStruct* pntrBulletEffect;
-        bool deleteObj;
-
-        std::vector<BulletThingStruct*>::iterator it;
-        for (it = mBulletThings.begin(); it != mBulletThings.end(); ) {
-            deleteObj = false;
-            if ((*it)->ReadyForCleanup) {
-                deleteObj = true;
-                //make sure that the animation is already done
-                //is the animation done?
-                if ((*it)->animatorActive) {
-                    if (!(*it)->animator->hasFinished()) {
-                        deleteObj = false;
-                    }
+    std::vector<BulletThingStruct*>::iterator it;
+    for (it = mBulletThings.begin(); it != mBulletThings.end(); ) {
+        deleteObj = false;
+        if ((*it)->ReadyForCleanup) {
+            deleteObj = true;
+            //make sure that the animation is already done
+            //is the animation done?
+            if ((*it)->animatorActive) {
+                if (!(*it)->animator->hasFinished()) {
+                    deleteObj = false;
                 }
             }
-
-            if (deleteObj) {
-                pntrBulletEffect = (*it);
-                it = mBulletThings.erase(it);
-
-                CleanupBulletThing(pntrBulletEffect);
-            } else
-            {
-                ++it;
-            }
         }
 
-        std::vector<MGunShotStruct*>::iterator it2;
-        MGunShotStruct* pntrShot;
+        if (deleteObj) {
+            pntrBulletEffect = (*it);
+            it = mBulletThings.erase(it);
 
-        //cleanup all shot objects that were marked to be cleaned up
-        for (it2 = mShotVec.begin(); it2 != mShotVec.end(); ) {
-            if ((*it2)->ReadyForCleanup) {
-                pntrShot = (*it2);
+            CleanupBulletThing(pntrBulletEffect);
+        } else {
+            ++it;
+        }
+    }
 
-                it2 = mShotVec.erase(it2);
+    std::vector<MGunShotStruct*>::iterator it2;
+    MGunShotStruct* pntrShot;
 
-                delete pntrShot;
+    //cleanup all shot objects that were marked to be cleaned up
+    for (it2 = mShotVec.begin(); it2 != mShotVec.end(); ) {
+        if ((*it2)->ReadyForCleanup) {
+            pntrShot = (*it2);
+
+            it2 = mShotVec.erase(it2);
+
+            delete pntrShot;
+        } else {
+            ++it2;
+        }
+    }
+
+    std::vector<BulletThingStruct*>::reverse_iterator itReverse;
+
+    //30.08.2026: We need to iterate in reverse order so that the underlying Things
+    //stuff with Parents and Childs works. At least it seems so.
+    for (itReverse = mBulletThings.rbegin(); itReverse != mBulletThings.rend(); ++itReverse) {
+        //was the Thing itself of this BulletEffect already deleted?
+        //If so nothing to do anymore
+        if ((*itReverse)->ThingData == nullptr)
+            continue;
+
+        if (((*itReverse)->ThingData->Status & 4) != 0) {
+            mParentRace->mThingManager->thing_remove((*itReverse)->ThingData);
+            (*itReverse)->ThingData = nullptr;
+            (*itReverse)->ReadyForCleanup = true;
+        } else {
+            processEFFECT_BULLET((*itReverse));
+
+            //we need to update the TimeSlice variable in
+            //the EFFECT_BULLET Thing
+            mParentRace->mThingManager->UpdateTimeSlice((*itReverse)->ThingData);
+        }
+    }
+
+    //first update all currently existing shots
+    std::vector<MGunShotStruct*>::reverse_iterator itShot;
+
+    //30.08.2026: We need to iterate in reverse order so that the underlying Things
+    //stuff with Parents and Childs works. At least it seems so.
+    for (itShot = mShotVec.rbegin(); itShot != mShotVec.rend(); ++itShot) {
+        if (((*itShot)->ThingPntr->Status & 4) != 0) {
+            mParentRace->mThingManager->thing_remove((*itShot)->ThingPntr);
+            (*itShot)->ThingPntr = nullptr;
+            (*itShot)->ReadyForCleanup = true;
+        } else {
+            processSHOT_BULLET((*itShot));
+
+            //we need to update the TimeSlice variable in
+            //the SHOT_BULLER_THING
+            mParentRace->mThingManager->UpdateTimeSlice((*itShot)->ThingPntr);
+        }
+    }
+
+    if (mOwner != nullptr) {
+        v5 = 0;
+        if (Trigger) {
+            if (TriggerTime < 100) {
+                v5 = 1;
             } else {
-                ++it2;
-            }
-        }
-
-        std::vector<BulletThingStruct*>::reverse_iterator itReverse;
-
-        //30.08.2026: We need to iterate in reverse order so that the underlying Things
-        //stuff with Parents and Childs works. At least it seems so.
-        for (itReverse = mBulletThings.rbegin(); itReverse != mBulletThings.rend(); ++itReverse) {
-            //was the Thing itself of this BulletEffect already deleted?
-            //If so nothing to do anymore
-            if ((*itReverse)->ThingData == nullptr)
-                continue;
-
-            if (((*itReverse)->ThingData->Status & 4) != 0) {
-                mParentRace->mThingManager->thing_remove((*itReverse)->ThingData);
-                (*itReverse)->ThingData = nullptr;
-                (*itReverse)->ReadyForCleanup = true;
-            } else {
-                processEFFECT_BULLET((*itReverse));
-
-                //we need to update the TimeSlice variable in
-                //the EFFECT_BULLET Thing
-                mParentRace->mThingManager->UpdateTimeSlice((*itReverse)->ThingData);
-            }
-        }
-
-        //first update all currently existing shots
-        std::vector<MGunShotStruct*>::reverse_iterator itShot;
-
-        //30.08.2026: We need to iterate in reverse order so that the underlying Things
-        //stuff with Parents and Childs works. At least it seems so.
-        for (itShot = mShotVec.rbegin(); itShot != mShotVec.rend(); ++itShot) {
-             if (((*itShot)->ThingPntr->Status & 4) != 0) {
-                 mParentRace->mThingManager->thing_remove((*itShot)->ThingPntr);
-                 (*itShot)->ThingPntr = nullptr;
-                 (*itShot)->ReadyForCleanup = true;
-             } else {
-                 processSHOT_BULLET((*itShot));
-
-                 //we need to update the TimeSlice variable in
-                 //the SHOT_BULLER_THING
-                 mParentRace->mThingManager->UpdateTimeSlice((*itShot)->ThingPntr);
-             }
-        }
-
-        if (mOwner != nullptr) {
-          v5 = 0;
-          if (Trigger) {
-             if (TriggerTime < 100) {
-                 v5 = 1;
-             } else {
                 triggerRestrictionCount = TriggerRestrictionCount;
                 TriggerRestrictionCount = triggerRestrictionCount - 1;
                 if (triggerRestrictionCount) {
@@ -543,8 +535,8 @@ void VMGun::Update(irr::f32 frameDeltaTime) {
                     TriggerRestrictionCount = 10;
                 }
                 TriggerTime = 100;
-             }
-          if (v5) {
+            }
+        if (v5) {
             angleXY = mOwner->View.AngleXY;
             angleZY = mOwner->View.AngleZY;
             angleXZ = mOwner->View.AngleXZ;
@@ -619,12 +611,11 @@ void VMGun::Update(irr::f32 frameDeltaTime) {
           v18 = TriggerTime - 10;
         }
         TriggerTime = v18;
-    processWEAPON_MINI_GUN_LABEL36:
+processWEAPON_MINI_GUN_LABEL36:
         if (TriggerTime >= 0) {
             return;
         }
         TriggerTime = 0;
-      }
     }
 }
 

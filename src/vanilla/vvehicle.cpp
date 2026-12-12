@@ -825,6 +825,9 @@ void VVehicle::PreUpdate() {
 }
 
 void VVehicle::Update(irr::f32 frameDeltaTime) {
+    bool processWeapons = false;
+    bool processPostProcessing = false;
+
     if (!mHasPhysicsView) {
         vehicle_set_camera();
         mPreviousPhysicsView = mCurrentPhysicsView = mRenderView = View;
@@ -833,7 +836,10 @@ void VVehicle::Update(irr::f32 frameDeltaTime) {
 
     mActionClock.Advance(frameDeltaTime);
     for (int step = 0; step < VFixedStep::MaxStepsPerFrame && mActionClock.PopStep(); ++step) {
+        processWeapons = true;
+    }
 
+    if (processWeapons) {
         //should run every ~45ms
         //timing close enough when called
         //here
@@ -859,13 +865,13 @@ void VVehicle::Update(irr::f32 frameDeltaTime) {
         //we need to update the TimeSlice variable in
         //the vehicle thing!
         mRace->mThingManager->UpdateTimeSlice(this->ThingData);
+
+        //process machine gun
+        mMGun->Update();
+
+        //process missile launcher
+        mMLauncher->Update();
     }
-
-    //process machine gun
-    mMGun->Update(frameDeltaTime);
-
-    //process missile launcher
-    mMLauncher->Update(frameDeltaTime);
 
     mPhysicsClock.Advance(frameDeltaTime);
     for (int step = 0; step < VFixedStep::MaxStepsPerFrame && mPhysicsClock.PopStep(); ++step) {
@@ -938,9 +944,9 @@ void VVehicle::Update(irr::f32 frameDeltaTime) {
                 vehicle_move_tilt(delta);
                 vehicle_move_mapwho(delta);
                 vehicle_set_camera();
-                vehicle_post_process();
-                vehicle_computer_set_no_shoot();
                 vehicle_check_bonuses();
+
+                processPostProcessing = true;
                 //vehicle_terrain_effect(delta);
 
                // mRace->AdvModel = false;
@@ -955,6 +961,11 @@ void VVehicle::Update(irr::f32 frameDeltaTime) {
          }
          UpdateSceneNode();
          UpdateCoordinates();
+    }
+
+    if (processPostProcessing) {
+        vehicle_post_process();
+        vehicle_computer_set_no_shoot();
     }
 
     //check if player is in an charging station

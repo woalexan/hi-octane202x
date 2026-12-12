@@ -76,8 +76,6 @@ private:
     std::vector<BulletThingStruct*> mBulletThings;
     std::vector<MGunShotStruct*> mShotVec;
 
-    irr::f32 mAbsTimeAcc = 0.0f;
-
     //Returns true in case of success
     //False otherwise
     bool LoadSprites();
@@ -104,7 +102,7 @@ public:
     VMGun(Race* parentRace, VVehicle* owner);
     ~VMGun();
 
-    void Update(irr::f32 frameDeltaTime);
+    void Update();
 
     //Not sure if I really need it at the end
     bool AllAnimationsFinished();
