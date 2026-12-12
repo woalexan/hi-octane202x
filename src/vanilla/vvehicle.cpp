@@ -271,8 +271,6 @@ void VVehicle::vehicle_execute_action0x0_initialize() {
     uint32_t status;
     uint32_t v21;
 
-    mHasPhysicsView = false;
-
     /* I left quite some code out here, because I believe this code is searching
      * for start positions in the map and I want to do this somewhere else */
 

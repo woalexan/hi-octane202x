@@ -1096,7 +1096,7 @@ void Game::GameLoopLoadRaceScreen() {
         //for the demo do not add a human player, but add computer players
         mPilotsNextRace = mGameAssets->GetPilotInfoNextRace(false, true);
 
-        if (this->CreateNewRace(nextRaceLevelNr, mPilotsNextRace, mGameAssets->mRaceTrackVec->at(nextRaceLevelNr-1)->currSelNrLaps,
+        if (this->CreateNewRace(nextRaceLevelNr, mPilotsNextRace, mGameAssets->mRaceTrackVec->at(nextRaceLevelNr-1)->defaultNrLaps,
                                 true, mDebugRace)) {
              mGameState = DEF_GAMESTATE_RACE;
              CleanupPilotInfo(mPilotsNextRace);
