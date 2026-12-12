@@ -1792,9 +1792,14 @@ void Editor::EditorLoop() {
     // how long it was since the last frame
     u32 then = mDevice->getTimer()->getTime();
 
-    while (mDevice->run() && (ExitEditor == false)) {
+    while (mDevice->run()) {
        /*  if (device->isWindowActive())
             {*/
+
+        if (ExitEditor) {
+            //Tell Irrlicht that we want to exit
+            mDevice->closeDevice();
+        }
 
         //Work out a frame delta time.
         const u32 now = mDevice->getTimer()->getTime();
@@ -1963,8 +1968,6 @@ void Editor::EditorLoop() {
                      }
             //}
    }
-
-   mDriver->drop();
 }
 
 bool Editor::CreateNewEditorSession(std::string levelRootPath, std::string levelName) {

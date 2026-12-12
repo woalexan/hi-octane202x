@@ -1356,9 +1356,14 @@ void Game::MainGameLoop() {
     // how long it was since the last frame
     u32 then = mDevice->getTimer()->getTime();
 
-    while (mDevice->run() && (ExitGame == false)) {
+    while (mDevice->run()) {
        /*  if (device->isWindowActive())
             {*/
+
+        if (ExitGame) {
+            //Tell Irrlicht that we want to exit
+            mDevice->closeDevice();
+        }
 
         //Work out a frame delta time.
         const u32 now = mDevice->getTimer()->getTime();
@@ -1454,8 +1459,6 @@ void Game::MainGameLoop() {
    //delete sound/music
    delete gameSoundEngine;
    delete gameMusicPlayer;
-
-   mDriver->drop();
 }
 
 void Game::CleanupPilotInfo(std::vector<PilotInfoStruct*> &pilotInfo) {
